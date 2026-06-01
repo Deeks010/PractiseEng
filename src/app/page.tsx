@@ -247,125 +247,140 @@ export default function Home() {
   };
 
   return (
-    <main className="flex h-[100dvh] flex-col items-center justify-between bg-[#0a0a0a] text-white p-4 sm:p-12 overflow-hidden font-sans">
-      <header className="w-full max-w-md flex justify-between items-center z-10 pt-2">
-        <button onClick={() => setMessages([])} className="text-zinc-500 hover:text-white transition"><RefreshCw size={20} /></button>
-        <div className="flex items-center gap-2">
-          <div className="bg-pink-500 p-1.5 rounded-lg shadow-lg shadow-pink-500/20"><Sparkles size={14} /></div>
-          <h1 className="text-sm font-bold tracking-tight uppercase">EngFlow</h1>
+    <main className="relative flex h-[100dvh] flex-col items-center justify-between bg-[#000] text-white overflow-hidden font-sans">
+      
+      {/* 1. High-Fidelity Orb Background */}
+      <div className="absolute inset-0 z-0">
+        <motion.div 
+          animate={{ 
+            rotate: [0, 360],
+            scale: [1, 1.1, 1] 
+          }}
+          transition={{ 
+            rotate: { duration: 100, repeat: Infinity, ease: "linear" },
+            scale: { duration: 10, repeat: Infinity, ease: "easeInOut" }
+          }}
+          className="absolute inset-0 opacity-40 blur-3xl"
+          style={{
+            backgroundImage: "url('/orb-bg.png')",
+            backgroundSize: "cover",
+            backgroundPosition: "center",
+          }}
+        />
+      </div>
+
+      {/* 2. Minimalist Professional Header */}
+      <header className="w-full flex justify-between items-center z-10 p-4 sm:p-10">
+        <div className="flex-1" /> {/* Balancer */}
+        
+        <div className="flex-1 flex justify-center">
+           <div className="w-1 h-1 rounded-full bg-zinc-800" />
         </div>
         
-        {/* Device Selector */}
-        {devices.length > 1 && (
-          <select 
-            value={selectedDeviceId}
-            onChange={(e) => setSelectedDeviceId(e.target.value)}
-            className="text-[9px] bg-zinc-900 border border-white/10 rounded px-1.5 py-0.5 text-zinc-400 focus:outline-none focus:border-pink-500 max-w-[80px] truncate"
-          >
-            {devices.map((device) => (
-              <option key={device.deviceId} value={device.deviceId}>
-                {device.label || `Mic ${device.deviceId.slice(0, 4)}`}
-              </option>
-            ))}
-          </select>
-        )}
-
-        <button className="text-zinc-500 hover:text-white transition"><X size={20} /></button>
+        <div className="flex-1 flex items-center justify-end gap-3 sm:gap-6">
+          {devices.length > 1 && (
+            <select 
+              value={selectedDeviceId}
+              onChange={(e) => setSelectedDeviceId(e.target.value)}
+              className="text-[8px] sm:text-[9px] font-bold uppercase tracking-widest bg-white/[0.03] backdrop-blur-xl border border-white/10 rounded-full px-3 py-1.5 text-zinc-400 focus:text-white transition focus:outline-none cursor-pointer max-w-[70px] sm:max-w-[120px] truncate"
+            >
+              {devices.map((device) => (
+                <option key={device.deviceId} value={device.deviceId} className="bg-black text-white uppercase">
+                  {device.label || `Mic ${device.deviceId.slice(0, 4)}`}
+                </option>
+              ))}
+            </select>
+          )}
+          <button onClick={() => setMessages([])} className="text-zinc-500 hover:text-white transition p-1">
+            <RefreshCw size={14} />
+          </button>
+        </div>
       </header>
 
-      <div className="flex-1 flex flex-col items-center justify-center w-full max-w-md relative min-h-0">
-        {/* Animated Glow Backdrop */}
-        <motion.div
-          animate={{
-            scale: isSpeaking || botSpeaking ? [1, 1.3, 1] : 1,
-            opacity: isSessionActive ? 0.6 : 0.2,
-          }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className={clsx(
-            "w-48 h-48 sm:w-72 sm:h-72 rounded-full blur-[80px] sm:blur-[100px] absolute transition-colors duration-1000",
-            isSpeaking ? "bg-pink-500" : botSpeaking ? "bg-purple-600" : "bg-zinc-800"
-          )}
-        />
-        
-        {/* The Orb - Smaller on mobile */}
-        <motion.div
-          animate={{ scale: isSpeaking ? 1.05 + volume : 1 }}
-          className={clsx(
-            "w-32 h-32 sm:w-64 sm:h-64 rounded-full relative z-10 flex items-center justify-center transition-all duration-500 border border-white/10",
-            isSessionActive ? "opacity-100 shadow-[0_0_30px_rgba(236,72,153,0.3)]" : "opacity-30 grayscale"
-          )}
-          style={{
-            background: "radial-gradient(circle at 30% 30%, #1a1a1a, #000)",
-          }}
-        >
-           {/* Inner Pulsing Pulse */}
-           <AnimatePresence>
-             {(isSpeaking || botSpeaking) && (
-               <motion.div
-                 initial={{ opacity: 0, scale: 0.8 }}
-                 animate={{ opacity: 1, scale: 1 }}
-                 exit={{ opacity: 0 }}
-                 className="absolute inset-2 sm:inset-4 rounded-full border border-pink-500/30 bg-pink-500/5 shadow-[inset_0_0_20px_rgba(236,72,153,0.2)]"
-               />
-             )}
-           </AnimatePresence>
-           
-           <div className="relative z-20 text-pink-500 opacity-80">
-             {isProcessing ? <RefreshCw className="animate-spin" size={32} /> : <Sparkles size={32} />}
-           </div>
-        </motion.div>
+      {/* 3. The High-Def Gemini Orb (Full Brightness) */}
+      <div className="flex-1 w-full flex flex-col items-center justify-center relative z-10 px-6 min-h-0">
+        <div className="relative w-64 h-64 sm:w-[450px] sm:h-[450px] flex items-center justify-center">
+          
+          {/* Enhanced Ambient Glow */}
+          <motion.div
+            animate={{
+              scale: isSpeaking ? [1, 1.15, 1] : [1, 1.05, 1],
+              opacity: 0.6,
+            }}
+            transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
+            className={clsx(
+              "absolute inset-0 rounded-full blur-[100px] transition-colors duration-1000",
+              isSpeaking ? "bg-cyan-500/40" : botSpeaking ? "bg-amber-500/40" : "bg-blue-500/20"
+            )}
+          />
 
-        {/* Conversation Area - Scrollable and starts from top to avoid clipping */}
-        <div className="mt-4 sm:mt-6 w-full px-4 sm:px-8 z-10 flex flex-col gap-6 sm:gap-10 overflow-y-auto scrollbar-hide flex-grow py-4">
-          {/* User Query (Left Aligned) */}
-          <div className="flex flex-col items-start w-full max-w-[95%] shrink-0 pt-2">
-            <span className={clsx(
-              "text-[8px] sm:text-[10px] uppercase tracking-[0.2em] font-bold mb-1 sm:mb-2 transition-colors duration-500",
-              isSpeaking ? "text-pink-500" : "text-zinc-600"
-            )}>
-              You
-            </span>
-            <p className="text-xl sm:text-4xl font-black tracking-tighter text-white leading-[1.1] text-left break-words">
-              {isProcessing ? "..." : isSpeaking ? "Listening..." : currentTranscript || "Ready to talk?"}
-            </p>
+          {/* THE ORB CORE (No Dimming) */}
+          <motion.div
+            animate={{
+              rotate: [0, 360],
+              scale: isSpeaking ? 1 + volume * 1.5 : 1
+            }}
+            transition={{
+              rotate: { duration: 60, repeat: Infinity, ease: "linear" },
+              scale: { duration: 0.1 }
+            }}
+            className="w-56 h-56 sm:w-[400px] sm:h-[400px] relative flex items-center justify-center overflow-hidden drop-shadow-[0_0_80px_rgba(255,255,255,0.15)]"
+            style={{
+              backgroundImage: "url('/orb-bg.png')",
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              borderRadius: "50%",
+            }}
+          >
+             {/* Dynamic Light Shine Overlay */}
+             <div className="absolute inset-0 bg-gradient-to-tr from-white/10 to-transparent opacity-40 pointer-events-none" />
+          </motion.div>
+        </div>
+      </div>
+
+      {/* 4. Balanced Conversation Area */}
+      <div className="w-full max-w-4xl z-10 px-8 sm:px-12 pb-10 flex flex-col gap-8">
+        <div className="flex flex-col gap-6 max-h-[30vh] overflow-y-auto scrollbar-hide">
+          {/* User Transcript */}
+          <div className="flex flex-col items-start border-l border-blue-500/20 pl-6">
+             <p className={clsx(
+               "text-2xl sm:text-4xl font-bold tracking-tight transition-all duration-500 leading-tight",
+               isSpeaking ? "text-white" : "text-zinc-500"
+             )}>
+               {isProcessing ? "..." : isSpeaking ? "I'm listening..." : currentTranscript || "Ready to practice?"}
+             </p>
           </div>
 
-          {/* Bot Response (Right Aligned) */}
+          {/* Assistant Response */}
           {messages.length > 0 && messages[messages.length - 1].role === "assistant" && !isSpeaking && !isProcessing && (
             <motion.div 
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
-              className="flex flex-col items-end w-full ml-auto max-w-[95%] shrink-0"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="flex flex-col items-end w-full ml-auto"
             >
-              <span className="text-[8px] sm:text-[10px] uppercase tracking-[0.2em] text-purple-500 font-bold mb-1 sm:mb-2">EngFlow</span>
-              <p className="text-lg sm:text-3xl font-medium tracking-tight text-zinc-300 leading-tight text-right italic break-words">
+              <p className="text-xl sm:text-3xl font-medium leading-relaxed text-blue-100 text-right italic">
                 "{messages[messages.length - 1].content}"
               </p>
             </motion.div>
           )}
         </div>
-      </div>
 
-      <div className="w-full max-w-md flex flex-col items-center gap-4 sm:gap-6 pb-6 sm:pb-12 z-10">
-        <div className="w-24 sm:w-32 h-1 bg-zinc-900 rounded-full overflow-hidden">
-           <motion.div 
-             animate={{ width: `${volume * 100}%` }} 
-             className="h-full bg-pink-500 shadow-[0_0_10px_#ec4899]"
-           />
+        {/* 5. Minimalist Bottom Control */}
+        <div className="w-full flex items-center justify-center pt-6">
+          <button
+            onClick={isSessionActive ? stopSession : startVAD}
+            className={clsx(
+              "p-7 rounded-full transition-all duration-700 relative group overflow-hidden border border-white/5 shadow-2xl",
+              isSessionActive ? "bg-white text-black scale-110" : "bg-[#0a0a0a] text-zinc-500 hover:text-white"
+            )}
+          >
+            {isSessionActive ? <MicOff size={24} strokeWidth={3} /> : <Mic size={24} strokeWidth={2} />}
+            
+            {!isSessionActive && (
+              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+            )}
+          </button>
         </div>
-        
-        <button
-          onClick={isSessionActive ? stopSession : startVAD}
-          className={clsx(
-            "p-6 sm:p-8 rounded-full transition-all duration-500 shadow-2xl",
-            isSessionActive ? "bg-white text-black scale-105" : "bg-zinc-800 text-white hover:bg-zinc-700"
-          )}
-        >
-          {isSessionActive ? <MicOff size={32} /> : <Mic size={32} />}
-        </button>
-        <p className="text-[8px] sm:text-[10px] uppercase tracking-[0.3em] text-zinc-600 font-bold">
-          {isSessionActive ? "Session Live" : "Start Practice"}
-        </p>
       </div>
     </main>
   );
