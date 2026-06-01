@@ -103,13 +103,13 @@ export default function Home() {
 
   const startVAD = async () => {
     try {
-      const constraints = {
-        audio: {
-          deviceId: selectedDeviceId ? { exact: selectedDeviceId } : undefined,
-          echoCancellation: true,
-          noiseSuppression: true,
-          autoGainControl: true
-        }
+      // Release any existing stream first
+      if (mediaRecorderRef.current) {
+        mediaRecorderRef.current.stream.getTracks().forEach(t => t.stop());
+      }
+
+      const constraints: MediaStreamConstraints = {
+        audio: selectedDeviceId ? { deviceId: { exact: selectedDeviceId } } : true,
       };
       
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
@@ -249,32 +249,42 @@ export default function Home() {
   return (
     <main className="relative flex h-[100dvh] flex-col items-center justify-between bg-[#000] text-white overflow-hidden font-sans">
       
-      {/* 1. High-Fidelity Orb Background */}
-      <div className="absolute inset-0 z-0">
-        <motion.div 
-          animate={{ 
-            rotate: [0, 360],
-            scale: [1, 1.1, 1] 
-          }}
-          transition={{ 
-            rotate: { duration: 100, repeat: Infinity, ease: "linear" },
-            scale: { duration: 10, repeat: Infinity, ease: "easeInOut" }
-          }}
-          className="absolute inset-0 opacity-40 blur-3xl"
-          style={{
-            backgroundImage: "url('/orb-bg.png')",
-            backgroundSize: "cover",
-            backgroundPosition: "center",
-          }}
-        />
+      {/* 1. Deep Space Background with Neural Depth */}
+      <div className="absolute inset-0 z-0 bg-[#000]">
+        {/* Subtle Shimmering Particles */}
+        <div className="absolute inset-0 opacity-[0.15]">
+          {[...Array(20)].map((_, i) => (
+            <motion.div
+              key={i}
+              animate={{
+                y: [0, -100, 0],
+                x: [0, Math.random() * 50 - 25, 0],
+                opacity: [0.1, 0.4, 0.1],
+              }}
+              transition={{
+                duration: Math.random() * 10 + 10,
+                repeat: Infinity,
+                ease: "linear",
+              }}
+              className="absolute w-[1px] h-[1px] bg-white rounded-full"
+              style={{
+                top: `${Math.random() * 100}%`,
+                left: `${Math.random() * 100}%`,
+              }}
+            />
+          ))}
+        </div>
+        
+        {/* Large slow-moving radial light */}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_rgba(225,29,72,0.03)_0%,_transparent_50%)]" />
       </div>
 
       {/* 2. Minimalist Professional Header */}
       <header className="w-full flex justify-between items-center z-10 p-4 sm:p-10">
-        <div className="flex-1" /> {/* Balancer */}
+        <div className="flex-1" /> 
         
-        <div className="flex-1 flex justify-center">
-           <div className="w-1 h-1 rounded-full bg-zinc-800" />
+        <div className="flex-1 flex flex-col items-center">
+           <div className="w-1 h-1 rounded-full bg-rose-900" />
         </div>
         
         <div className="flex-1 flex items-center justify-end gap-3 sm:gap-6">
@@ -310,7 +320,7 @@ export default function Home() {
             transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
             className={clsx(
               "absolute inset-0 rounded-full blur-[100px] transition-colors duration-1000",
-              isSpeaking ? "bg-cyan-500/40" : botSpeaking ? "bg-amber-500/40" : "bg-blue-500/20"
+              isSpeaking ? "bg-rose-500/40" : botSpeaking ? "bg-amber-500/40" : "bg-red-900/10"
             )}
           />
 
@@ -324,12 +334,13 @@ export default function Home() {
               rotate: { duration: 60, repeat: Infinity, ease: "linear" },
               scale: { duration: 0.1 }
             }}
-            className="w-56 h-56 sm:w-[400px] sm:h-[400px] relative flex items-center justify-center overflow-hidden drop-shadow-[0_0_80px_rgba(255,255,255,0.15)]"
+            className="w-56 h-56 sm:w-[400px] sm:h-[400px] relative flex items-center justify-center overflow-hidden drop-shadow-[0_0_80px_rgba(225,29,72,0.15)]"
             style={{
               backgroundImage: "url('/orb-bg.png')",
               backgroundSize: "cover",
               backgroundPosition: "center",
               borderRadius: "50%",
+              filter: "hue-rotate(140deg)", // Shift logo to Rose/Red
             }}
           >
              {/* Dynamic Light Shine Overlay */}
@@ -342,12 +353,12 @@ export default function Home() {
       <div className="w-full max-w-4xl z-10 px-8 sm:px-12 pb-10 flex flex-col gap-8">
         <div className="flex flex-col gap-6 max-h-[30vh] overflow-y-auto scrollbar-hide">
           {/* User Transcript */}
-          <div className="flex flex-col items-start border-l border-blue-500/20 pl-6">
+          <div className="flex flex-col items-start border-l border-rose-500/20 pl-6">
              <p className={clsx(
                "text-2xl sm:text-4xl font-bold tracking-tight transition-all duration-500 leading-tight",
                isSpeaking ? "text-white" : "text-zinc-500"
              )}>
-               {isProcessing ? "..." : isSpeaking ? "I'm listening..." : currentTranscript || "Ready to practice?"}
+               {isProcessing ? "..." : isSpeaking ? "I'm listening..." : currentTranscript || "Your dating coach is ready"}
              </p>
           </div>
 
@@ -358,7 +369,7 @@ export default function Home() {
               animate={{ opacity: 1, y: 0 }}
               className="flex flex-col items-end w-full ml-auto"
             >
-              <p className="text-xl sm:text-3xl font-medium leading-relaxed text-blue-100 text-right italic">
+              <p className="text-xl sm:text-3xl font-medium leading-relaxed text-rose-100 text-right italic">
                 "{messages[messages.length - 1].content}"
               </p>
             </motion.div>
@@ -377,7 +388,7 @@ export default function Home() {
             {isSessionActive ? <MicOff size={24} strokeWidth={3} /> : <Mic size={24} strokeWidth={2} />}
             
             {!isSessionActive && (
-              <div className="absolute inset-0 bg-gradient-to-tr from-blue-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="absolute inset-0 bg-gradient-to-tr from-rose-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
             )}
           </button>
         </div>
